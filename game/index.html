@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slingshot Survey — Chart the Shattered Belt</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #04060f;
+    color: #dfe7ff;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Top HUD: system, cores, probes, credits, score, combo, time. */
+  #hud {
+    width: 1280px; max-width: 100vw;
+    display: flex; gap: 8px; align-items: stretch;
+    padding: 10px 12px 8px;
+  }
+  .hud-box {
+    background: rgba(8, 12, 32, 0.82);
+    border: 1px solid rgba(120, 160, 255, 0.35);
+    border-radius: 8px;
+    padding: 6px 12px;
+    min-width: 0;
+  }
+  .hud-box .label { font-size: 10px; letter-spacing: 0.14em; color: #8fa0cc; text-transform: uppercase; }
+  .hud-box .value { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .hud-box.grow { flex: 1; }
+  .hud-box .value.gold { color: #ffd166; }
+  .hud-box .value.cyan { color: #6ee7ff; }
+  .hud-box .value.hot { color: #ff9d76; }
+  #hud-objective {
+    width: 1280px; max-width: 100vw;
+    padding: 0 12px 8px;
+    font-size: 13px; color: #8fa0cc;
+  }
+  #hud-objective b { color: #dfe7ff; }
+  /* Stage: canvas + mission log side by side. */
+  #stage { display: flex; gap: 10px; width: 1280px; max-width: 100vw; padding: 0 12px; }
+  #wrap { position: relative; flex: 1; min-width: 0; }
+  canvas {
+    display: block; width: 100%; aspect-ratio: 1280 / 800;
+    background: #070b1e; border: 1px solid rgba(120, 160, 255, 0.35);
+    border-radius: 10px; cursor: crosshair;
+  }
+  /* Mission log: what was found, in order. */
+  #log {
+    width: 240px; flex: none;
+    background: rgba(8, 12, 32, 0.82);
+    border: 1px solid rgba(120, 160, 255, 0.35);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex; flex-direction: column;
+  }
+  #log h2 { font-size: 11px; letter-spacing: 0.16em; color: #8fa0cc; margin-bottom: 8px; }
+  #log-list { list-style: none; font-size: 12.5px; line-height: 1.45; overflow: hidden; }
+  #log-list li { padding: 5px 0; border-top: 1px solid rgba(120, 160, 255, 0.14); }
+  #log-list li:first-child { border-top: 0; }
+  .log-time { color: #5f6f9e; font-size: 11px; margin-right: 4px; }
+  .log-good { color: #7dffb0; }
+  .log-warn { color: #ffd166; }
+  .log-bad { color: #ff5d73; }
+  #log-foot { margin-top: auto; padding-top: 10px; font-size: 11px; color: #5f6f9e; line-height: 1.5; }
+  /* Controls row under the stage. */
+  #controls {
+    width: 1280px; max-width: 100vw;
+    display: flex; gap: 8px; align-items: center;
+    padding: 10px 12px 16px;
+    font-size: 12.5px; color: #8fa0cc;
+  }
+  #controls .keys { flex: 1; }
+  button {
+    background: #16204a; color: #dfe7ff;
+    border: 1px solid rgba(120, 160, 255, 0.45);
+    border-radius: 8px; padding: 7px 14px;
+    font: 600 13px system-ui, sans-serif; cursor: pointer;
+  }
+  button:hover { background: #22306a; }
+  button.primary { background: #0f5b6e; border-color: #6ee7ff; color: #eafcff; }
+  button.primary:hover { background: #147a90; }
+  /* Overlay screens. */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 12px;
+    background: rgba(4, 6, 15, 0.72);
+    border-radius: 10px; padding: 24px;
+    z-index: 5;
+  }
+  .screen.hidden { display: none; }
+  .screen h1 { font-size: 44px; letter-spacing: 0.06em; color: #fff; text-shadow: 0 0 24px rgba(110, 231, 255, 0.55); }
+  .screen h1 .gold { color: #ffd166; }
+  .screen h2 { font-size: 30px; letter-spacing: 0.05em; }
+  .screen p { max-width: 560px; font-size: 15px; line-height: 1.6; color: #c6d2f5; }
+  .screen .detail { font-size: 13.5px; color: #8fa0cc; }
+  .screen .big { font-size: 52px; font-weight: 800; color: #ffd166; }
+  .screen .sub { font-size: 13px; letter-spacing: 0.22em; color: #6ee7ff; text-transform: uppercase; }
+  .screen .kbd-row { font-size: 12.5px; color: #8fa0cc; }
+  kbd {
+    background: #16204a; border: 1px solid rgba(120, 160, 255, 0.45);
+    border-radius: 4px; padding: 1px 6px; font: 600 12px system-ui, sans-serif;
+  }
+  @media (max-width: 1100px) {
+    #log { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="hud">
+    <div class="hud-box grow"><div class="label">System</div><div class="value" id="hud-system">SYSTEM 1/6 — EMBER REACH</div></div>
+    <div class="hud-box"><div class="label">Data cores</div><div class="value gold" id="hud-cores">0/2</div></div>
+    <div class="hud-box"><div class="label">Probes</div><div class="value" id="hud-probes">5 left</div></div>
+    <div class="hud-box"><div class="label">Credits</div><div class="value gold" id="hud-credits">0 cr</div></div>
+    <div class="hud-box"><div class="label">Combo</div><div class="value cyan" id="hud-combo">—</div></div>
+    <div class="hud-box"><div class="label">Time</div><div class="value" id="hud-time">00:00 / par 01:15</div></div>
+    <div class="hud-box"><div class="label">Score</div><div class="value cyan" id="hud-score">0</div></div>
+  </div>
+  <div id="hud-objective">Objective: <b>Collect 2 data cores, then dock home.</b></div>
+
+  <div id="stage">
+    <div id="wrap">
+      <canvas id="game" width="1280" height="800"></canvas>
+
+      <div class="screen" id="screen-title">
+        <div class="sub">SS Cartographer · Survey Division</div>
+        <h1>SLINGSHOT <span class="gold">SURVEY</span></h1>
+        <p>Chart the Shattered Belt. You have no engines — only gravity.
+        Pull back from the <b>SS Cartographer</b>, release to launch a probe, and let the
+        suns and planets bend its path. Skim a world for a <b>slingshot</b>, collect every
+        <b>data core</b>, and dock home to sell the survey. Six systems. Twenty-four cores.
+        One lost ark waiting at the end.</p>
+        <button class="primary" id="start-btn">BEGIN SURVEY →</button>
+        <div class="kbd-row"><kbd>Drag</kbd> aim &amp; launch &nbsp;·&nbsp; <kbd>Click</kbd> mid-flight: one retro-nudge &nbsp;·&nbsp; <kbd>Space</kbd> quick launch &nbsp;·&nbsp; <kbd>R</kbd> retry system &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>M</kbd> sound</div>
+      </div>
+
+      <div class="screen hidden" id="screen-clear">
+        <div class="sub">System charted</div>
+        <h2>✓ SURVEY COMPLETE</h2>
+        <p class="detail" id="clear-detail"></p>
+        <button class="primary" id="clear-next">NEXT SYSTEM →</button>
+      </div>
+
+      <div class="screen hidden" id="screen-fail">
+        <div class="sub">Survey stalled</div>
+        <h2>OUT OF PROBES</h2>
+        <p>Every probe is lost and cores are still uncharted. The Cartographer
+        fabricates a fresh rack — try a different line through the system.</p>
+        <button class="primary" id="fail-retry">RETRY SYSTEM ↻</button>
+      </div>
+
+      <div class="screen hidden" id="screen-won">
+        <div class="sub">The Shattered Belt · fully charted</div>
+        <h2>SURVEY COMPLETE</h2>
+        <div class="big" id="won-score">0</div>
+        <p class="detail" id="won-detail"></p>
+        <p>The Ark is found. The Belt has no more secrets — and the Cartographer
+        is coming home a legend.</p>
+        <button class="primary" id="won-again">SURVEY AGAIN ↻</button>
+      </div>
+
+      <div class="screen hidden" id="screen-pause">
+        <h2>PAUSED</h2>
+        <p>The probe waits, adrift, patient as only physics can be.</p>
+        <button class="primary" id="resume-btn">RESUME →</button>
+      </div>
+    </div>
+
+    <aside id="log">
+      <h2>MISSION LOG</h2>
+      <ul id="log-list"></ul>
+      <div id="log-foot">SS Cartographer · Survey Division<br>Every core found is written here — the Belt keeps its own records, and so do we.</div>
+    </aside>
+  </div>
+
+  <div id="controls">
+    <span class="keys"><kbd>Drag</kbd> aim · <kbd>Click</kbd> nudge · <kbd>Space</kbd> launch · <kbd>R</kbd> retry · <kbd>P</kbd> pause · <kbd>M</kbd> sound</span>
+    <button id="restart-btn">↻ RESTART SYSTEM</button>
+    <button id="mute-btn">SOUND: ON</button>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

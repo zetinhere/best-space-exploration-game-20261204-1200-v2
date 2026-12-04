@@ -1,0 +1,151 @@
+// SLINGSHOT SURVEY — systems.js
+// The six star systems of the Shattered Belt, hand-placed so every one fits the
+// 1280x800 screen. Bodies: star (burns), planet (gravity + slingshot), blackhole
+// (captures), asteroid (bounces), mothership (launch + dock). Cores are the
+// survey targets; each one carries its own discovery text for the mission log.
+
+export const SYSTEMS = [
+  {
+    id: 'ember',
+    name: 'EMBER REACH',
+    sub: 'System 1 of 6 — first light',
+    par: 75,
+    probes: 5,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 24, x: 1020, y: 180, r: 340 },
+    bodies: [
+      { kind: 'star', name: 'Ember', x: 880, y: 400, r: 52, mass: 2.6, core: '#ffb347', glow: '#ff7b2f' },
+      { kind: 'planet', name: 'Cindral', x: 560, y: 220, r: 30, mass: 1.1, core: '#8fb8ff', glow: '#3f6fd1', ring: true },
+      { kind: 'planet', name: 'Pell', x: 620, y: 600, r: 22, mass: 0.8, core: '#c9a2ff', glow: '#7a4fd1' },
+    ],
+    cores: [
+      { x: 420, y: 130, label: 'Xenocrystal shard', note: 'Crystalline lattice, sings at 432 Hz.' },
+      { x: 1010, y: 640, label: 'Helium-3 pocket', note: 'Rich gas pocket in Ember\'s corona shadow.' },
+    ],
+    brief: 'Drag from the Cartographer to aim. Release to launch. Bend your probe around Ember and collect both cores.',
+    intro: 'First light on the Belt. Two cores, one sun, no excuses.',
+  },
+  {
+    id: 'twins',
+    name: 'TWIN SUNS',
+    sub: 'System 2 of 6 — the binary waltz',
+    par: 90,
+    probes: 5,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 280, x: 240, y: 130, r: 300 },
+    bodies: [
+      { kind: 'star', name: 'Astra', x: 700, y: 300, r: 44, mass: 2.0, core: '#ffe9a8', glow: '#ffb347' },
+      { kind: 'star', name: 'Umbra', x: 900, y: 520, r: 40, mass: 1.9, core: '#ffc4d6', glow: '#ff5d8f' },
+      { kind: 'planet', name: 'Janus', x: 1080, y: 200, r: 26, mass: 1.0, core: '#7dffb0', glow: '#2fae6e' },
+    ],
+    cores: [
+      { x: 800, y: 130, label: 'Twin-flare recording', note: 'Both suns flared at once. Never recorded before.' },
+      { x: 560, y: 560, label: 'Lagrange cache', note: 'A supply cache, parked at the twins\' balance point.' },
+      { x: 1150, y: 480, label: 'Janus ice sample', note: 'Water ice with trapped starlight inside.' },
+    ],
+    brief: 'Two suns, two gravity wells. Thread the gap between them — a double slingshot pays double.',
+    intro: 'The twins pull in opposite directions. Use both.',
+  },
+  {
+    id: 'belt',
+    name: 'THE SHATTERED BELT',
+    sub: 'System 3 of 6 — a world, broken',
+    par: 110,
+    probes: 6,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 190, x: 700, y: 650, r: 360 },
+    bodies: [
+      { kind: 'star', name: 'Vey', x: 1080, y: 140, r: 46, mass: 2.2, core: '#ffd166', glow: '#ff9f1c' },
+      { kind: 'planet', name: 'Kess', x: 760, y: 430, r: 34, mass: 1.3, core: '#ff9d76', glow: '#d1553f', ring: true },
+      { kind: 'asteroid', name: 'Shard A', x: 430, y: 300, r: 20, mass: 0.25 },
+      { kind: 'asteroid', name: 'Shard B', x: 520, y: 520, r: 24, mass: 0.3 },
+      { kind: 'asteroid', name: 'Shard C', x: 940, y: 560, r: 18, mass: 0.22 },
+      { kind: 'asteroid', name: 'Shard D', x: 330, y: 620, r: 16, mass: 0.2 },
+    ],
+    cores: [
+      { x: 300, y: 150, label: 'World-core fragment', note: 'Mantle rock from the shattered planet.' },
+      { x: 660, y: 210, label: 'Ancient beacon', note: 'Still blinking after ten thousand years.' },
+      { x: 1080, y: 400, label: 'Vey corona sample', note: 'Plasma, bottled at 40 million degrees.' },
+      { x: 850, y: 680, label: 'Dust-archive plate', note: 'Etched star charts of a dead civilisation.' },
+    ],
+    brief: 'Asteroids bounce your probe — bank shots off them. Four cores hide in the debris.',
+    intro: 'A planet died here. Its pieces still remember the way.',
+  },
+  {
+    id: 'veil',
+    name: 'VEIL NEBULA',
+    sub: 'System 4 of 6 — the Maw',
+    par: 120,
+    probes: 6,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 320, x: 640, y: 400, r: 420 },
+    bodies: [
+      { kind: 'blackhole', name: 'The Maw', x: 760, y: 400, r: 30, mass: 4.6, core: '#000000', glow: '#b388ff' },
+      { kind: 'planet', name: 'Halo', x: 480, y: 180, r: 26, mass: 1.0, core: '#a8e6ff', glow: '#3f8fd1' },
+      { kind: 'planet', name: 'Sable', x: 1020, y: 620, r: 28, mass: 1.1, core: '#e8b4ff', glow: '#9a4fd1', ring: true },
+      { kind: 'asteroid', name: 'Veil Rock', x: 560, y: 620, r: 18, mass: 0.22 },
+    ],
+    cores: [
+      { x: 760, y: 150, label: 'Event-horizon echo', note: 'Light that orbited the Maw and came back.' },
+      { x: 1010, y: 260, label: 'Accretion shard', note: 'Matter stretched thin by the Maw\'s pull.' },
+      { x: 430, y: 470, label: 'Nebula spore', note: 'It hums. It should not hum.' },
+      { x: 1130, y: 430, label: 'Sable relic', note: 'A carved stone, warm to the touch.' },
+    ],
+    brief: 'The Maw bends everything — even light. Skim its edge for a huge slingshot, but never fall in.',
+    intro: 'The black hole at the heart of the Veil does not forgive.',
+  },
+  {
+    id: 'choir',
+    name: 'FROZEN CHOIR',
+    sub: 'System 5 of 6 — the ice giant\'s moons',
+    par: 130,
+    probes: 6,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 200, x: 1080, y: 620, r: 340 },
+    bodies: [
+      { kind: 'planet', name: 'Glaciem', x: 820, y: 400, r: 58, mass: 2.8, core: '#cfe9ff', glow: '#5fa8d1', ring: true },
+      { kind: 'planet', name: 'Soprano', x: 620, y: 170, r: 20, mass: 0.7, core: '#b8fff1', glow: '#2fbfae' },
+      { kind: 'planet', name: 'Alto', x: 1010, y: 180, r: 18, mass: 0.6, core: '#ffe9f3', glow: '#d16fae' },
+      { kind: 'planet', name: 'Bass', x: 1010, y: 630, r: 22, mass: 0.75, core: '#d6ccff', glow: '#6f5fd1' },
+      { kind: 'star', name: 'Farlight', x: 1180, y: 400, r: 30, mass: 1.2, core: '#fff3c4', glow: '#ffd166' },
+    ],
+    cores: [
+      { x: 470, y: 330, label: 'Choir harmonic', note: 'The moons resonate in a perfect fifth.' },
+      { x: 820, y: 640, label: 'Glaciem ring ice', note: 'Ice older than the Belt itself.' },
+      { x: 1150, y: 120, label: 'Alto frost bloom', note: 'Crystals that grow toward the sun.' },
+      { x: 660, y: 680, label: 'Bass deep-scan', note: 'Something large sleeps under Bass\' ice.' },
+      { x: 380, y: 620, label: 'Farlight lens', note: 'A natural lens, focusing a distant star.' },
+    ],
+    brief: 'Five worlds, one giant. Chain slingshots moon to moon — the Choir rewards a long route.',
+    intro: 'The moons sing to each other. Follow the song.',
+  },
+  {
+    id: 'ark',
+    name: 'THE LOST ARK',
+    sub: 'System 6 of 6 — the final chart',
+    par: 150,
+    probes: 7,
+    mothership: { x: 120, y: 400 },
+    nebula: { hue: 45, x: 640, y: 400, r: 430 },
+    bodies: [
+      { kind: 'star', name: 'Terminus', x: 1120, y: 200, r: 48, mass: 2.4, core: '#ffdf8e', glow: '#ff8c42' },
+      { kind: 'blackhole', name: 'The Maw\'s Twin', x: 700, y: 580, r: 26, mass: 3.8, core: '#000000', glow: '#b388ff' },
+      { kind: 'planet', name: 'Haven', x: 480, y: 220, r: 30, mass: 1.2, core: '#7dffb0', glow: '#2fae6e', ring: true },
+      { kind: 'asteroid', name: 'Ark Debris', x: 880, y: 420, r: 22, mass: 0.28 },
+      { kind: 'asteroid', name: 'Ark Debris II', x: 560, y: 430, r: 18, mass: 0.24 },
+    ],
+    cores: [
+      { x: 300, y: 640, label: 'Ark manifest', note: 'Names of the first colonists. All of them.' },
+      { x: 940, y: 120, label: 'Terminus flare log', note: 'The last warning the Ark ever sent.' },
+      { x: 1120, y: 520, label: 'Escape-pod beacon', note: 'One pod made it out. Its beacon still pulses.' },
+      { x: 700, y: 300, label: 'Haven seed vault', note: 'Seeds for a world that was never planted.' },
+      { x: 480, y: 560, label: 'Ark captain\'s log', note: '"We chose the Belt. Tell them we chose it."' },
+      { x: 980, y: 700, label: 'THE LOST ARK', note: 'The Ark itself — found at last, adrift between a sun and a Maw.' },
+    ],
+    brief: 'Six cores, a sun and a black hole. Find the Ark, chart it, and bring the survey home.',
+    intro: 'Everything you charted led here. Find the Ark.',
+  },
+];
+
+export const TOTAL_CORES = SYSTEMS.reduce((n, s) => n + s.cores.length, 0); // 24
+export const TOTAL_PROBES = SYSTEMS.reduce((n, s) => n + s.probes, 0);
